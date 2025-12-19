@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>국희재수학전문학원 봉선점 시간표</title>
+    <!-- 이미지 캡처 라이브러리 추가 -->
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+
+        :root {
+            --bg-body: #f4f6f9;
+            --white: #ffffff;
+            --header-bg: #1a253a;
+            --header-accent: #c5a065; /* Gold */
+            
+            /* 선생님별 컬러 (럭셔리 테마) */
+            --kuk-border: #8e1b1f; 
+            --kuk-bg: #fffbfb;
+            --kuk-text: #8e1b1f;
+            
+            --kim-border: #1864ab;
+            --kim-bg: #f8fbff;
+            --kim-text: #1864ab;
+            
+            --baek-border: #2b8a3e;
+            --baek-bg: #f9fbf9;
+            --baek-text: #2b8a3e;
+
+            /* 배지 컬러 */
+            --badge-closed: #343a40; 
+            --badge-online: #2f9e44;
+            --badge-new: #fab005;
+
+            /* 그리드 설정 */
+            --row-height: 40px;
+            --time-col-width: 60px;
+        }
+
+        body {
+            font-family: 'Pretendard', sans-serif;
+            background-color: var(--bg-body);
+            margin: 0;
+            padding: 40px 20px;
+            color: #222; 
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background: var(--white);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(0,0,0,0.05);
+            /* 캡처 시 배경색 보존을 위해 명시 */
+            background-color: #fff; 
+        }
+
+        /* --- 헤더 --- */
+        .header {
+            background: #141e30;
+            color: white;
+            padding: 50px 20px;
+            text-align: center;
+            border-bottom: 4px solid var(--header-accent);
+            position: relative;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.05) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .header h1 { 
+            margin: 0; 
+            font-size: 2.3rem;
+            font-weight: 900; 
+            letter-spacing: -0.5px;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            font-family: 'Pretendard', sans-serif;
+        }
+        .sub-title { 
+            color: var(--header-accent); 
+            font-weight: 700; 
+            letter-spacing: 2px; 
+            font-size: 1rem; 
+            display: block; 
+            margin-bottom: 15px; 
+            text-transform: uppercase;
+        }
+        .campus-info { 
+            margin-top: 15px; 
+            display: inline-block; 
+            background: rgba(255,255,255,0.1); 
+            padding: 8px 24px; 
+            border-radius: 30px; 
+            font-size: 1rem; 
+            font-weight: 600;
+            border: 1px solid rgba(197, 160, 101, 0.4);
+            color: #ebdcb2;
+        }
+
+        /* --- 범례 --- */
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            padding: 25px;
+            background: #fff;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .legend-item { display: flex; align-items: center; font-size: 0.95rem; font-weight: 800; color: #444; }
+        .dot { width: 12px; height: 12px; border-radius: 3px; margin-right: 8px; }
+
+        /* --- 섹션 공통 --- */
+        .section { padding: 40px 30px; border-bottom: 1px solid #f0f0f0; }
+        .section-header { display: flex; align-items: center; margin-bottom: 25px; }
+        .section-title { font-size: 1.6rem; font-weight: 900; color: #1a253a; margin-right: 15px; }
+        .section-sub { font-size: 1rem; color: #666; font-weight: 600; }
+        .section-line { flex: 1; height: 2px; background: #e0e0e0; margin-left: 15px; }
+
+        /* --- 그리드 테이블 --- */
+        .timetable-grid {
+            display: grid;
+            grid-template-columns: var(--time-col-width) repeat(3, 1fr);
+            grid-auto-rows: var(--row-height); 
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        /* 헤더 */
+        .grid-header {
+            grid-row: 1;
+            background: #f8f9fa;
+            font-weight: 800; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 1px solid #dee2e6;
+            border-right: 1px solid #f0f0f0;
+            color: #333;
+            font-size: 1rem;
+        }
+        .grid-header:last-child { border-right: none; }
+        
+        .header-kuk { border-top: 5px solid var(--kuk-border); color: var(--kuk-text); background: linear-gradient(to bottom, #fffbfb, #f8f9fa); }
+        .header-kim { border-top: 5px solid var(--kim-border); color: var(--kim-text); }
+        .header-baek { border-top: 5px solid var(--baek-border); color: var(--baek-text); }
+
+        /* 시간 라벨 */
+        .time-label {
+            grid-column: 1;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            font-size: 0.85rem;
+            color: #888;
+            padding-top: 5px;
+            border-right: 1px solid #f0f0f0;
+            background: #fafafa;
+            font-weight: 600;
+        }
+        .time-label.hour-mark { border-bottom: 1px solid #f0f0f0; color: #333; font-weight: 800; }
+        .grid-cell { border-right: 1px solid #f8f9fa; border-bottom: 1px solid #f8f9fa; }
+
+        /* --- 수업 블록 --- */
+        .class-block {
+            margin: 3px;
+            border-radius: 6px;
+            padding: 10px 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+            transition: all 0.2s ease;
+            position: relative;
+            z-index: 1;
+            border-left-width: 5px; 
+            border-left-style: solid;
+        }
+
+        .class-block:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            z-index: 10;
+        }
+
+        .block-kuk { 
+            background-color: var(--kuk-bg); 
+            border-left-color: var(--kuk-border);
+            border-top: 1px solid #f0f0f0; border-right: 1px solid #f0f0f0; border-bottom: 1px solid #f0f0f0;
+        }
+        .block-kim { 
+            background-color: var(--kim-bg); 
+            border-left-color: var(--kim-border);
+            border-top: 1px solid #f0f0f0; border-right: 1px solid #f0f0f0; border-bottom: 1px solid #f0f0f0;
+        }
+        .block-baek { 
+            background-color: var(--baek-bg); 
+            border-left-color: var(--baek-border);
+            border-top: 1px solid #f0f0f0; border-right: 1px solid #f0f0f0; border-bottom: 1px solid #f0f0f0;
+        }
+
+        .block-title { 
+            font-size: 1rem; 
+            font-weight: 900; 
+            line-height: 1.3; 
+            margin-bottom: 4px; 
+            color: #222; 
+        }
+        .block-info { 
+            font-size: 0.8rem; 
+            font-weight: 700;
+            color: #555; 
+            background: rgba(255,255,255,0.8); 
+            padding: 3px 8px; 
+            border-radius: 4px; 
+            border: 1px solid rgba(0,0,0,0.05);
+            margin-bottom: 4px;
+            max-width: 90%;
+            word-break: keep-all;
+        }
+        .block-time { 
+            font-size: 0.75rem; 
+            font-weight: 800; 
+            color: #777; 
+            letter-spacing: 0px; 
+        }
+
+        /* 마감된 수업 스타일 */
+        .closed-class .block-title,
+        .closed-class .block-info,
+        .closed-class .block-time {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+        .closed-class {
+            background-color: #f1f3f5; 
+            border-left-color: #868e96;
+        }
+
+        /* === 배지 컨테이너 (새로운 스타일) === */
+        .badge-wrapper {
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 4px; /* 배지 사이 간격 */
+            width: max-content;
+            z-index: 5;
+        }
+
+        /* 개별 배지 스타일 (공통) */
+        .common-badge {
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 20px;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+            color: white;
+            white-space: nowrap;
+        }
+
+        .simhwa-badge { background: linear-gradient(45deg, #8e1b1f, #a61e4d); }
+        .online-badge { background: #2f9e44; }
+        .closed-badge { background: #343a40; }
+        .new-badge { background: #fab005; color: #333; }
+        
+        .block-kuk .block-title { color: var(--kuk-text); }
+
+        /* 푸터 */
+        .footer { text-align: center; padding: 40px; font-size: 0.9rem; font-weight: 500; color: #888; background: #fff; border-top: 1px solid #eee; }
+
+        /* 모바일 대응 */
+        @media (max-width: 768px) {
+            :root { --row-height: 40px; --time-col-width: 45px; }
+            .section { padding: 20px 10px; }
+            .block-title { font-size: 0.85rem; }
+            .block-info { font-size: 0.75rem; padding: 1px 4px; }
+            .common-badge { font-size: 0.6rem; padding: 2px 6px; }
+            /* 모바일에서 다운로드 버튼 위치 조정 */
+            .download-btn { bottom: 20px; right: 20px; }
+        }
+
+        /* 다운로드 버튼 */
+        .download-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #1a253a;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .download-btn:hover { background: #c5a065; transform: translateY(-3px); }
+    </style>
+</head>
+<body>
+
+<!-- 이미지 저장 버튼 -->
+<button class="download-btn" onclick="downloadImage()">
+    📸 이미지로 저장
+</button>
+
+<div class="container" id="capture-area">
+    <div class="header">
+        <span class="sub-title">2026 WINTER VACATION TIMETABLE</span>
+        <h1>국희재수학전문학원</h1>
+        <div class="campus-info">봉선점 겨울방학 시간표</div>
+    </div>
+
+    <div class="legend">
+        <div class="legend-item"><div class="dot" style="background:var(--kuk-text)"></div>국희재 T (심화)</div>
+        <div class="legend-item"><div class="dot" style="background:var(--kim-text)"></div>김충현 T</div>
+        <div class="legend-item"><div class="dot" style="background:var(--baek-text)"></div>백윤성 T</div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- SECTION 1: 월수금 -->
+    <!-- ============================================== -->
+    <div class="section">
+        <div class="section-header">
+            <span class="section-title">월수금</span>
+            <span class="section-sub">주 3회 수업</span>
+            <div class="section-line"></div>
+        </div>
+        <div class="timetable-grid" style="grid-template-rows: 40px repeat(12, var(--row-height));">
+            <!-- 헤더 -->
+            <div class="grid-header">TIME</div>
+            <div class="grid-header header-kuk">국희재 T</div>
+            <div class="grid-header header-kim">김충현 T</div>
+            <div class="grid-header header-baek">백윤성 T</div>
+
+            <!-- 시간축 -->
+            <div class="time-label hour-mark" style="grid-row:2/4">16:00</div>
+            <div class="time-label hour-mark" style="grid-row:4/6">17:00</div>
+            <div class="time-label hour-mark" style="grid-row:6/8">18:00</div>
+            <div class="time-label hour-mark" style="grid-row:8/10">19:00</div>
+            <div class="time-label hour-mark" style="grid-row:10/12">20:00</div>
+            <div class="time-label hour-mark" style="grid-row:12/14">21:00</div>
+
+            <!-- [국희재T] 16:00-18:00 -->
+            <div class="class-block block-kuk" style="grid-column: 2; grid-row: 2 / 6;">
+                <div class="badge-wrapper">
+                    <span class="common-badge simhwa-badge">심화</span>
+                </div>
+                <div class="block-title">공통수학1</div>
+                <div class="block-info">블랙라벨+자체문항</div>
+                <div class="block-time">4:00 - 6:00</div>
+            </div>
+
+            <!-- [김충현T] 18:00-20:00 - 마감 -->
+            <div class="class-block block-kim closed-class" style="grid-column: 3; grid-row: 6 / 10;">
+                <div class="badge-wrapper">
+                    <span class="common-badge closed-badge">마감</span>
+                </div>
+                <div class="block-title">공통수학1</div>
+                <div class="block-info">개념쎈+고쟁이(step2)+주간지</div>
+                <div class="block-time">6:00 - 8:00</div>
+            </div>
+
+            <!-- [국희재T] 20:00-22:00 (온라인 + 심화) -->
+            <div class="class-block block-kuk" style="grid-column: 2; grid-row: 10 / 14;">
+                <div class="badge-wrapper">
+                    <span class="common-badge simhwa-badge">심화</span>
+                    <span class="common-badge online-badge">온라인</span>
+                </div>
+                <div class="block-title">고3 모의고사</div>
+                <div class="block-info">자체교재</div>
+                <div class="block-time">8:00 - 10:00</div>
+            </div>
+
+            <!-- [김충현T] 20:00-22:00 - 마감 -->
+            <div class="class-block block-kim closed-class" style="grid-column: 3; grid-row: 10 / 14;">
+                <div class="badge-wrapper">
+                    <span class="common-badge closed-badge">마감</span>
+                </div>
+                <div class="block-title">대수</div>
+                <div class="block-info">개념쎈+쎈B+주간지</div>
+                <div class="block-time">8:00 - 10:00</div>
+            </div>
+
+            <!-- [백윤성T] 20:00-22:00 -->
+            <div class="class-block block-baek" style="grid-column: 4; grid-row: 10 / 14;">
+                <div class="block-title">대수</div>
+                <div class="block-info">자이스토리 고2+주간지</div>
+                <div class="block-time">8:00 - 10:00</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- SECTION 2: 화목 -->
+    <!-- ============================================== -->
+    <div class="section">
+        <div class="section-header">
+            <span class="section-title">화목</span>
+            <!-- '주 2회 수업' 텍스트 삭제 -->
+            <div class="section-line"></div>
+        </div>
+        <div class="timetable-grid" style="grid-template-rows: 40px repeat(14, var(--row-height));">
+            <!-- 헤더 -->
+            <div class="grid-header">TIME</div>
+            <div class="grid-header header-kuk">국희재 T</div>
+            <div class="grid-header header-kim">김충현 T</div>
+            <div class="grid-header header-baek">백윤성 T</div>
+
+            <!-- 시간축 -->
+            <div class="time-label hour-mark" style="grid-row:2/4">15:00</div>
+            <div class="time-label hour-mark" style="grid-row:4/6">16:00</div>
+            <div class="time-label hour-mark" style="grid-row:6/8">17:00</div>
+            <div class="time-label hour-mark" style="grid-row:8/10">18:00</div>
+            <div class="time-label hour-mark" style="grid-row:10/12">19:00</div>
+            <div class="time-label hour-mark" style="grid-row:12/14">20:00</div>
+            <div class="time-label hour-mark" style="grid-row:14/16">21:00</div>
+
+            <!-- [국희재T] 15:00-18:00 -->
+            <div class="class-block block-kuk" style="grid-column: 2; grid-row: 2 / 8;">
+                <div class="badge-wrapper">
+                    <span class="common-badge simhwa-badge">심화</span>
+                    <span class="common-badge new-badge">1/12 개강</span>
+                </div>
+                <div class="block-title">공통수학2</div>
+                <div class="block-info">고쟁이+자체문항</div>
+                <div class="block-time">3:00 - 6:00</div>
+            </div>
+
+            <!-- [김충현T] 대수 18:30-20:30 -->
+            <div class="class-block block-kim" style="grid-column: 3; grid-row: 9 / 13;">
+                <div class="block-title">대수</div>
+                <div class="block-info">개념쎈+쎈B+주간지</div>
+                <div class="block-time">6:30 - 8:30</div>
+            </div>
+
+            <!-- [백윤성T] 19:00-22:00 -->
+            <div class="class-block block-baek" style="grid-column: 4; grid-row: 10 / 16;">
+                <div class="block-title">수리논술</div>
+                <div class="block-info">자체문항</div>
+                <div class="block-time">7:00 - 10:00</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- SECTION 3: 토일 -->
+    <!-- ============================================== -->
+    <div class="section">
+        <div class="section-header">
+            <span class="section-title">토일</span>
+            <!-- '주 2회 수업' 텍스트 삭제 -->
+            <div class="section-line"></div>
+        </div>
+        <div class="timetable-grid" style="grid-template-rows: 40px repeat(26, var(--row-height));">
+            <div class="grid-header">TIME</div>
+            <div class="grid-header header-kuk">국희재 T</div>
+            <div class="grid-header header-kim">김충현 T</div>
+            <div class="grid-header header-baek">백윤성 T</div>
+
+            <!-- 시간축 -->
+            <div class="time-label hour-mark" style="grid-row:2/4">09:00</div>
+            <div class="time-label hour-mark" style="grid-row:4/6">10:00</div>
+            <div class="time-label hour-mark" style="grid-row:6/8">11:00</div>
+            <div class="time-label hour-mark" style="grid-row:8/10">12:00</div>
+            <div class="time-label hour-mark" style="grid-row:10/12">13:00</div>
+            <div class="time-label hour-mark" style="grid-row:12/14">14:00</div>
+            <div class="time-label hour-mark" style="grid-row:14/16">15:00</div>
+            <div class="time-label hour-mark" style="grid-row:16/18">16:00</div>
+            <div class="time-label hour-mark" style="grid-row:18/20">17:00</div>
+            <div class="time-label hour-mark" style="grid-row:20/22">18:00</div>
+            <div class="time-label hour-mark" style="grid-row:22/24">19:00</div>
+            <div class="time-label hour-mark" style="grid-row:24/26">20:00</div>
+            <div class="time-label hour-mark" style="grid-row:26/28">21:00</div>
+
+            <!-- [김충현T] 대수 (토일 10:30-12:30) -->
+            <div class="class-block block-kim" style="grid-column: 3; grid-row: 5 / 9;">
+                <div class="block-title">대수</div>
+                <div class="block-info">개념쎈+쎈B+주간지</div>
+                <div class="block-time">토/일 10:30 - 12:30</div>
+            </div>
+
+            <!-- [국희재T] 미적분1 (온라인 + 심화) -->
+            <div class="class-block block-kuk" style="grid-column: 2; grid-row: 10 / 14;">
+                <div class="badge-wrapper">
+                    <span class="common-badge simhwa-badge">심화</span>
+                    <span class="common-badge online-badge">온라인</span>
+                </div>
+                <div class="block-title">미적분1</div>
+                <div class="block-info">고쟁이+자체문항</div>
+                <div class="block-time">1:00 - 3:00</div>
+            </div>
+
+            <!-- [국희재T] 대수 (온라인 + 심화) -->
+            <div class="class-block block-kuk" style="grid-column: 2; grid-row: 14 / 20;">
+                <div class="badge-wrapper">
+                    <span class="common-badge simhwa-badge">심화</span>
+                    <span class="common-badge online-badge">온라인</span>
+                </div>
+                <div class="block-title">대수</div>
+                <div class="block-info">고쟁이+자체문항</div>
+                <div class="block-time">3:00 - 6:00</div>
+            </div>
+
+            <!-- [백윤성T] 대수 -->
+            <div class="class-block block-baek" style="grid-column: 4; grid-row: 12 / 18;">
+                <div class="block-title">대수</div>
+                <div class="block-info">자이스토리 고2+주간지</div>
+                <div class="block-time">2:00 - 5:00</div>
+            </div>
+
+            <!-- [김충현T] 공통수학1 -->
+            <div class="class-block block-kim" style="grid-column: 3; grid-row: 16 / 22;">
+                <div class="block-title">공통수학1</div>
+                <div class="block-info" style="font-size:0.75rem;">개념쎈+고쟁이(step2)+주간지</div>
+                <div class="block-time">4:00 - 7:00</div>
+            </div>
+
+            <!-- [국희재T] 미적분 (온라인 + 심화) -->
+            <div class="class-block block-kuk" style="grid-column: 2; grid-row: 20 / 24;">
+                <div class="badge-wrapper">
+                    <span class="common-badge simhwa-badge">심화</span>
+                    <span class="common-badge online-badge">온라인</span>
+                </div>
+                <div class="block-title">미적분</div>
+                <div class="block-info">일등급수학+자체문항</div>
+                <div class="block-time">6:00 - 8:00</div>
+            </div>
+
+             <!-- [백윤성T] 미적분1 -->
+             <div class="class-block block-baek" style="grid-column: 4; grid-row: 20 / 26;">
+                <div class="block-title">미적분1</div>
+                <div class="block-info">자이스토리 고2+주간지</div>
+                <div class="block-time">6:00 - 9:00</div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="footer">
+        © 2026 국희재수학전문학원 봉선점 | 상담문의: 010-6662-6542<br>
+        * 본 시간표는 학원 사정에 따라 변동될 수 있습니다.
+    </div>
+</div>
+
+<script>
+    function downloadImage() {
+        const captureArea = document.getElementById('capture-area');
+        
+        // 캡처 중 버튼 등 UI 가림 방지
+        const btn = document.querySelector('.download-btn');
+        btn.style.display = 'none';
+
+        html2canvas(captureArea, {
+            scale: 2, // 고화질
+            useCORS: true,
+            backgroundColor: "#ffffff"
+        }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = '국희재수학_봉선점_시간표.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            
+            // 버튼 다시 표시
+            btn.style.display = 'flex';
+        });
+    }
+</script>
+
+</body>
+</html>
